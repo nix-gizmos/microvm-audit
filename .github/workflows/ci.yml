@@ -9,9 +9,15 @@ on:
 permissions:
   contents: read
 
+# The Cachix token and signing key are secrets of the `cachix` environment,
+# which only main and v* tags may deploy from. A job gets them on a push,
+# never on a pull request: a PR runs its own copy of this file, so a
+# condition here would not keep them from it, and what a PR builds is not
+# reviewed yet. Pull requests read the public cache and push nothing.
 jobs:
   check:
     runs-on: ubuntu-26.04
+    environment: ${{ github.event_name == 'push' && 'cachix' || '' }}
     env:
       # The guest runs Claude Code, which is unfree.
       NIXPKGS_ALLOW_UNFREE: "1"
